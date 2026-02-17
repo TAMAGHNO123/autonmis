@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>k6 Load Test Summary</title>
+    <style>body{font-family:sans-serif;padding:2rem;max-width:800px;margin:0 auto;}</style>
+</head>
+<body>
+    <h1>k6 Load Test: Autonmis Dashboard</h1>
+    <p><strong>Status:</strong> Pending Execution</p>
+    <p>The <code>k6</code> executable was not found in this environment. To generate this report, please run:</p>
+    <pre><code>k6 run --out json=results.json tests/load/dashboard.js
+npx k6-reporter results.json</code></pre>
+
+    <h2>Expected Analysis (Hypothesis)</h2>
+    <p>Based on the architecture (Single Node.js with <code>EventSource</code>), we expect the following:</p>
+    <ul>
+        <li><strong>First Breaking Point:</strong> The Node.js Event Loop.</li>
+        <li><strong>Why:</strong> SSE requires keeping an open connection for every user. With 100+ concurrent users, the single-threaded Node.js server (running <code>mock-api.js</code>) may struggle to broadcast updates to all clients simultaneously, causing latency spikes in the "Time to First Event".</li>
+        <li><strong>Next Fix:</strong> Implement a <strong>Redis Pub/Sub</strong> layer or use a dedicated SSE/WebSocket gateway (like Pusher or a Go/Rust microservice) to offload the connection management from the main Node.js application thread.</li>
+    </ul>
+</body>
+</html>
+
